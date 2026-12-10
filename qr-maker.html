@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR maker — Thai Wah Do You Know?</title>
+  <meta name="color-scheme" content="light">
+  <style>
+    :root { --ink: #22135C; --y: #FFC01E; --p: #4A21B8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink);
+      background: linear-gradient(160deg, #6A2EE8, #2A0E86); display: grid; place-items: center; padding: 24px; }
+    main { width: min(560px, 100%); background: #fff; border: 4px solid var(--ink); border-radius: 24px; box-shadow: 0 8px 0 var(--ink); padding: 26px 24px 24px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    p.sub { margin: 0 0 18px; color: #5A4E8C; font-weight: 600; }
+    label { display: block; font-weight: 800; font-size: .9rem; margin-bottom: 6px; }
+    input { width: 100%; font: inherit; font-size: 1rem; padding: 12px 14px; border: 3px solid var(--ink); border-radius: 12px; }
+    input:focus { outline: 3px solid var(--y); outline-offset: 2px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    label.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 700; }
+    label.check input { width: auto; }
+    button { font: inherit; font-weight: 800; font-size: 1rem; padding: 12px 18px; border-radius: 999px; border: 3px solid var(--ink); cursor: pointer; background: var(--y); color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+    button.alt { background: #fff; }
+    button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .preview { margin-top: 20px; display: grid; place-items: center; background: #F4F0FF; border-radius: 16px; padding: 18px; }
+    .preview canvas { width: min(320px, 100%); height: auto; display: block; border-radius: 8px; box-shadow: 0 4px 14px rgba(34, 19, 92, .18); }
+    .msg { margin: 10px 0 0; min-height: 1.2em; font-weight: 700; color: #B5540A; }
+    .url { margin-top: 10px; font-size: .85rem; word-break: break-all; color: #5A4E8C; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>QR code maker</h1>
+    <p class="sub">Paste the game link, then download the QR image for slides, posters or chat.<br>วางลิงก์เกม แล้วดาวน์โหลดรูป QR ไปใช้ได้เลย</p>
+    <label for="url">Game link · ลิงก์เกม</label>
+    <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-name.github.io/thaiwah-do-you-know/">
+    <label class="check"><input type="checkbox" id="caption" checked> Add “SCAN TO PLAY” under the QR</label>
+    <div class="preview"><canvas id="cv" width="1200" height="1200" aria-label="QR code preview"></canvas></div>
+    <p class="url" id="shown"></p>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="row">
+      <button type="button" id="png">⬇ Download PNG</button>
+      <button type="button" class="alt" id="svg">⬇ Download SVG</button>
+    </div>
+  </main>
+
+  <script src="js/qr.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const input = document.getElementById('url'), cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+    const msg = document.getElementById('msg'), shown = document.getElementById('shown'), cap = document.getElementById('caption');
+
+    // Start with this site's own game link (the folder this page sits in).
+    if (/^https?:$/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.hostname)) {
+      input.value = location.origin + location.pathname.replace(/qr-maker\.html$/, '');
+    }
+
+    const valid = v => /^https?:\/\/\S+$/i.test(v);
+
+    function draw() {
+      const v = input.value.trim();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      shown.textContent = '';
+      if (!valid(v)) { msg.textContent = v ? 'Please paste a full link starting with https://' : 'Paste the game link above.'; return null; }
+      msg.textContent = '';
+      const { size, modules } = TWQR.encode(v);
+      const withCap = cap.checked, quiet = 4, total = size + quiet * 2;
+      const W = 1200, H = withCap ? 1380 : 1200;
+      if (cv.height !== H) cv.height = H;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, W, H);
+      const scale = Math.floor(W / total), off = Math.floor((W - scale * total) / 2) + quiet * scale;
+      ctx.fillStyle = '#22135C';
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (modules[y][x]) ctx.fillRect(off + x * scale, off + y * scale, scale, scale);
+      if (withCap) {
+        ctx.fillStyle = '#22135C';
+        ctx.textAlign = 'center';
+        ctx.font = '800 88px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('SCAN TO PLAY', W / 2, 1255);
+        ctx.font = '600 52px "Segoe UI", "Leelawadee UI", system-ui, sans-serif';
+        ctx.fillText('สแกนเพื่อเล่นบนมือถือ', W / 2, 1335);
+      }
+      shown.textContent = v;
+      return v;
+    }
+
+    function download(name, href) {
+      const a = document.createElement('a');
+      a.href = href; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    document.getElementById('png').addEventListener('click', () => {
+      if (!draw()) return;
+      download('thaiwah-do-you-know-qr.png', cv.toDataURL('image/png'));
+    });
+    document.getElementById('svg').addEventListener('click', () => {
+      const v = draw();
+      if (!v) return;
+      const svg = '<?xml version="1.0" encoding="UTF-8"?>\n' + TWQR.svg(v).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" ');
+      download('thaiwah-do-you-know-qr.svg', URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })));
+    });
+    input.addEventListener('input', draw);
+    cap.addEventListener('change', draw);
+    draw();
+  })();
+  </script>
+</body>
+</html>
