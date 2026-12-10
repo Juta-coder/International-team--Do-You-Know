@@ -18,7 +18,7 @@
    ===================================================================== */
 
 window.THIS_OR_THAT_CONFIG = {
-  gameId: 'twg-this-or-that-2026-v2',   // change this when the questions change
+  gameId: 'twg-this-or-that-2026-v3',   // change this when the questions change
   locale: 'en',
   languages: ['en', 'th'],   // swap to ['th', 'en'] to show Thai first
   orLabel: 'OR',
@@ -86,7 +86,7 @@ window.THIS_OR_THAT_QUESTIONS = [
     choices: [
       { text: 'Modified starch', sub: 'แป้งดัดแปร', illustration: '🧪' },
       { text: 'Food products', sub: 'ผลิตภัณฑ์อาหาร', illustration: '🍜' },
-      { text: 'Native tapioca', sub: 'แป้งมันสำปะหลังดิบ', illustration: '🌱' },
+      { text: 'Native tapioca', sub: 'แป้งมันสำปะหลังธรรมชาติ', illustration: '🌱' },
       { text: 'Premix products', sub: 'ผลิตภัณฑ์พรีมิกซ์', illustration: '🥣' }
     ],
     answer: 'C'
@@ -96,19 +96,18 @@ window.THIS_OR_THAT_QUESTIONS = [
     id: 'q05',
     category: 'THAI WAH CHINA',
     question: {
-      en: 'How many people work at Thai Wah China?',
-      th: 'ไทยวา ประเทศจีน มีพนักงานกี่คน?'
+      en: 'What is the new factory that just opened in China?',
+      th: 'โรงงานที่เปิดใหม่ในประเทศจีน คือโรงงานอะไร?'
     },
     choices: [
-      { text: '28 people', sub: '28 คน', illustration: '🧑‍💼' },
-      { text: '2 people', sub: '2 คน', illustration: '🧑‍💼' },
-      { text: '21 people', sub: '21 คน', illustration: '🧑‍💼' },
-      { text: '16 people', sub: '16 คน', illustration: '🧑‍💼' }
+      { text: 'Pro-Max', sub: 'โปรแม็กซ์', illustration: '📱' },
+      { text: 'Pre-Mix', sub: 'พรีมิกซ์', illustration: '🥣' },
+      { text: 'Pro-Mix', sub: 'โปรมิกซ์', illustration: '🎛️' }
     ],
     answer: 'B',
     funFact: {
-      en: "It's a play on words! 😄 There are 2 genders at Thai Wah China — men and women.",
-      th: 'เป็นการเล่นคำ! 😄 ที่ไทยวา ประเทศจีน มีคน 2 เพศ คือ ผู้ชายและผู้หญิง'
+      en: 'Pre-Mix = ready-to-use flour blends. Pro-Max is a phone! 📱',
+      th: 'พรีมิกซ์ = แป้งผสมสำเร็จพร้อมใช้ ส่วน Pro-Max คือชื่อมือถือ! 📱'
     }
   },
   {
@@ -119,7 +118,7 @@ window.THIS_OR_THAT_QUESTIONS = [
       th: 'สินค้าใดไม่อยู่ในรายการนำเข้าของไทยวา ประเทศจีน?'
     },
     choices: [
-      { text: 'Native tapioca starch', sub: 'แป้งมันสำปะหลังดิบ', illustration: '🌱' },
+      { text: 'Native tapioca starch', sub: 'แป้งมันสำปะหลังธรรมชาติ', illustration: '🌱' },
       { text: 'Casstex 33', sub: 'แคสเท็กซ์ 33', illustration: '📦' },
       { text: 'Mochi premix', sub: 'พรีมิกซ์โมจิ', illustration: '🍡' },
       { text: 'Guar gum', sub: 'กัวร์กัม', illustration: '🫘' }
